@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#0e0f11">
+<meta name="color-scheme" content="dark">
+<title>KangBengkel — Servis Antar-Jemput</title>
+<style>
+  :root{
+    --bg:#0e0f11;
+    --surface:#17191d;
+    --surface-2:#1e2126;
+    --line:rgba(255,255,255,.08);
+    --line-strong:rgba(255,255,255,.16);
+    --ink:#f4f2ed;
+    --muted:#9ba1a8;
+    --faint:#6d737b;
+    --accent:#ff7a1a;
+    --accent-ink:#1a0e02;
+    --accent-soft:rgba(255,122,26,.14);
+    --ok:#3ecf8e;
+    --ease-out:cubic-bezier(.23,1,.32,1);
+    --ease-in-out:cubic-bezier(.77,0,.175,1);
+    --ease-drawer:cubic-bezier(.32,.72,0,1);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{
+    -webkit-tap-highlight-color:transparent;
+    -webkit-text-size-adjust:100%;
+    overscroll-behavior:none;
+  }
+  body{
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+    font-optical-sizing:auto;
+    background:var(--bg);
+    color:var(--ink);
+    line-height:1.45;
+    padding-bottom:112px;
+  }
+  button{font-family:inherit;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer}
+  svg{display:block}
+
+  /* ---------- Header ---------- */
+  header{
+    padding:calc(14px + env(safe-area-inset-top,0px)) 20px 26px;
+    background:
+      radial-gradient(120% 90% at 85% -10%, rgba(255,122,26,.16), transparent 55%),
+      linear-gradient(180deg,#14161a, var(--bg));
+    border-bottom:1px solid var(--line);
+  }
+  .wrap{max-width:560px;margin:0 auto}
+  .toprow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .wordmark{font-size:15px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+  .wordmark span{color:var(--accent)}
+  .demo{
+    font-size:9.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--accent);border:1px solid rgba(255,122,26,.45);
+    padding:4px 8px;border-radius:999px;white-space:nowrap;
+  }
+  h1{
+    margin-top:26px;font-size:38px;line-height:1.04;font-weight:800;
+    letter-spacing:-.03em;text-wrap:balance;
+  }
+  h1 em{font-style:normal;color:var(--accent)}
+  .tagline{margin-top:12px;font-size:15px;color:var(--muted);max-width:34ch}
+  .specs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px}
+  .spec{
+    display:flex;align-items:center;gap:6px;
+    font-size:12px;font-weight:600;color:var(--ink);
+    background:var(--surface-2);border:1px solid var(--line);
+    padding:7px 11px;border-radius:999px;
+  }
+  .spec svg{color:var(--accent)}
+  .hazard{
+    height:5px;margin:24px -20px -26px;
+    background:repeating-linear-gradient(-45deg,var(--accent) 0 12px,#14161a 12px 24px);
+    opacity:.85;
+  }
+
+  main{max-width:560px;margin:0 auto;padding:8px 20px 0}
+  .section-head{display:flex;align-items:baseline;gap:10px;margin:30px 0 14px}
+  .section-head .no{
+    font-size:11px;font-weight:700;letter-spacing:.12em;color:var(--accent);
+    font-variant-numeric:tabular-nums;
+  }
+  h2{font-size:19px;font-weight:750;letter-spacing:-.02em}
+  .section-head .hint{margin-left:auto;font-size:12px;color:var(--faint)}
+
+  /* ---------- Steps ---------- */
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);position:relative}
+  .steps::before{
+    content:"";position:absolute;left:12.5%;right:12.5%;top:21px;height:1px;
+    background:linear-gradient(90deg,var(--line-strong),var(--line-strong));
+  }
+  .step{position:relative;text-align:center;padding:0 4px}
+  .step .node{
+    width:42px;height:42px;margin:0 auto;border-radius:50%;
+    background:var(--surface-2);border:1px solid var(--line-strong);
+    display:grid;place-items:center;color:var(--ink);
+  }
+  .step:first-child .node{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  .step b{display:block;margin-top:10px;font-size:13px;font-weight:700;letter-spacing:-.01em}
+  .step p{margin-top:3px;font-size:11px;line-height:1.4;color:var(--muted)}
+
+  /* ---------- Segmented control ---------- */
+  .segmented{
+    position:relative;display:grid;grid-template-columns:1fr 1fr;
+    background:var(--surface);border:1px solid var(--line);
+    border-radius:14px;padding:4px;margin-bottom:12px;
+  }
+  .segmented .thumb{
+    position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);
+    background:var(--surface-2);border:1px solid var(--line-strong);
+    border-radius:10px;
+    transition:transform 240ms var(--ease-in-out);
+  }
+  .segmented.mobil .thumb{transform:translateX(100%)}
+  .segmented button{
+    position:relative;z-index:1;border:0;background:none;color:var(--muted);
+    padding:11px;font-size:15px;font-weight:700;letter-spacing:-.01em;
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    transition:color 180ms ease,transform 140ms var(--ease-out);
+  }
+  .segmented button.active{color:var(--ink)}
+  .segmented button.active svg{color:var(--accent)}
+  .segmented button:active{transform:scale(.97)}
+
+  /* ---------- Service list ---------- */
+  .list{display:flex;flex-direction:column;gap:8px}
+  .svc{
+    display:flex;align-items:center;gap:14px;width:100%;text-align:left;
+    background:var(--surface);border:1px solid var(--line);border-radius:16px;
+    padding:14px 15px;color:var(--ink);
+    opacity:0;transform:translateY(8px);
+    animation:rise 320ms var(--ease-out) forwards;
+    animation-delay:var(--d,0ms);
+    transition:border-color 180ms ease,background 180ms ease,transform 140ms var(--ease-out);
+  }
+  @keyframes rise{to{opacity:1;transform:translateY(0)}}
+  .svc:active{transform:scale(.985)}
+  @media (hover:hover) and (pointer:fine){
+    .svc:hover{border-color:var(--line-strong);background:var(--surface-2)}
+  }
+  .svc .tile{
+    width:44px;height:44px;flex:none;border-radius:12px;
+    background:var(--surface-2);border:1px solid var(--line);
+    display:grid;place-items:center;color:var(--muted);
+    transition:color 180ms ease,background 180ms ease,border-color 180ms ease;
+  }
+  .svc .body{flex:1;min-width:0}
+  .svc b{display:block;font-size:15px;font-weight:700;letter-spacing:-.01em}
+  .svc .desc{display:block;margin-top:2px;font-size:13px;color:var(--muted);line-height:1.4}
+  .svc .meta{display:block;margin-top:4px;font-size:12px;font-weight:600;color:var(--faint);white-space:nowrap}
+  .svc .price{
+    font-size:15px;font-weight:800;letter-spacing:-.01em;text-align:right;
+    font-variant-numeric:tabular-nums;white-space:nowrap;
+  }
+  .svc .check{
+    width:22px;height:22px;flex:none;border-radius:50%;
+    border:1.5px solid var(--line-strong);color:transparent;
+    display:grid;place-items:center;
+    transition:background 180ms ease,border-color 180ms ease,color 180ms ease,transform 180ms var(--ease-out);
+  }
+  .svc.selected{border-color:rgba(255,122,26,.65);background:linear-gradient(180deg,rgba(255,122,26,.07),rgba(255,122,26,.03)),var(--surface)}
+  .svc.selected .tile{color:var(--accent);border-color:rgba(255,122,26,.4);background:var(--accent-soft)}
+  .svc.selected .check{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);transform:scale(1.05)}
+
+  /* ---------- Status ---------- */
+  .status{
+    background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;
+  }
+  .status-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:18px}
+  .plat{
+    display:inline-block;font-size:13px;font-weight:800;letter-spacing:.08em;
+    border:1.5px solid var(--line-strong);border-radius:7px;padding:3px 9px;
+    font-variant-numeric:tabular-nums;
+  }
+  .status .veh{margin-top:8px;font-size:15px;font-weight:700;letter-spacing:-.01em}
+  .status .sub{margin-top:2px;font-size:13px;color:var(--muted)}
+  .eta{text-align:right;flex:none}
+  .eta .label{font-size:9.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+  .eta .time{font-size:20px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .timeline{list-style:none}
+  .timeline li{display:flex;gap:14px;padding-bottom:18px;position:relative}
+  .timeline li:last-child{padding-bottom:2px}
+  .timeline li:not(:last-child)::before{
+    content:"";position:absolute;left:10px;top:24px;bottom:0;width:2px;border-radius:2px;
+    background:var(--line);
+  }
+  .timeline li.done:not(:last-child)::before{background:rgba(62,207,142,.45)}
+  .dot{
+    width:22px;height:22px;flex:none;border-radius:50%;z-index:1;
+    display:grid;place-items:center;
+    background:var(--surface-2);border:1.5px solid var(--line-strong);color:transparent;
+  }
+  li.done .dot{background:var(--ok);border-color:var(--ok);color:#06251a}
+  li.now .dot{border-color:var(--accent);background:var(--accent-soft)}
+  li.now .dot::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent);animation:pulse 1.6s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+  .timeline b{display:block;font-size:14px;font-weight:700;letter-spacing:-.01em}
+  .timeline li:not(.done):not(.now) b{color:var(--faint);font-weight:600}
+  .timeline span{display:block;margin-top:1px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .timeline .now-badge{
+    display:inline-block;margin-left:8px;vertical-align:2px;
+    font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--accent-ink);background:var(--accent);border-radius:5px;padding:2px 6px;
+  }
+
+  .note{margin-top:30px;font-size:12px;line-height:1.6;color:var(--faint);text-align:center}
+
+  /* ---------- Floating bar ---------- */
+  .bar{
+    position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));
+    max-width:536px;margin:0 auto;z-index:20;
+    background:rgba(30,33,38,.82);
+    -webkit-backdrop-filter:blur(18px) saturate(160%);
+    backdrop-filter:blur(18px) saturate(160%);
+    border:1px solid var(--line-strong);border-radius:18px;
+    box-shadow:0 16px 40px rgba(0,0,0,.5);
+    padding:12px 12px 12px 18px;
+    opacity:0;transform:translateY(16px) scale(.98);pointer-events:none;
+    transition:opacity 220ms var(--ease-out),transform 280ms var(--ease-out);
+  }
+  .bar.show{opacity:1;transform:translateY(0) scale(1);pointer-events:auto}
+  .bar-inner{display:flex;align-items:center;gap:14px}
+  .bar .info{flex:1;min-width:0}
+  .bar .info b{display:block;font-size:14px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bar .info span{display:block;margin-top:1px;font-size:12.5px;white-space:nowrap;color:var(--muted);font-variant-numeric:tabular-nums}
+  .cta{
+    border:0;border-radius:13px;padding:13px 15px;
+    background:var(--accent);color:var(--accent-ink);
+    font-size:15px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    transition:transform 140ms var(--ease-out),background 160ms ease;
+  }
+  .cta:active{transform:scale(.97)}
+  @media (hover:hover) and (pointer:fine){ .cta:hover{background:#ff8a3d} }
+
+  /* ---------- Bottom sheet ---------- */
+  dialog{
+    border:0;padding:0;margin:0;position:fixed;inset:auto 0 0 0;
+    width:100%;max-width:560px;margin-inline:auto;
+    max-height:94dvh;background:transparent;color:var(--ink);
+  }
+  dialog::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(3px)}
+  dialog[open]{animation:sheet-in 380ms var(--ease-drawer)}
+  dialog[open]::backdrop{animation:fade-in 300ms ease}
+  @keyframes sheet-in{from{transform:translateY(100%)}to{transform:translateY(0)}}
+  @keyframes fade-in{from{opacity:0}to{opacity:1}}
+  .sheet{
+    background:#191c20;border-top:1px solid var(--line-strong);
+    border-radius:24px 24px 0 0;
+    padding:10px 20px calc(20px + env(safe-area-inset-bottom,0px));
+    max-height:94dvh;overflow-y:auto;overscroll-behavior:contain;
+    box-shadow:0 -20px 60px rgba(0,0,0,.55);
+  }
+  .grab{width:40px;height:5px;border-radius:999px;background:rgba(255,255,255,.22);margin:2px auto 16px}
+  .sheet h3{font-size:21px;font-weight:800;letter-spacing:-.02em}
+  .sheet .sub{margin-top:4px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .sheet .sub b{color:var(--accent)}
+  label{display:block;margin:13px 0 6px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  input,select,textarea{
+    width:100%;padding:11px 14px;font-size:16px;font-family:inherit;
+    color:var(--ink);background:var(--surface-2);
+    border:1px solid var(--line-strong);border-radius:12px;
+    outline:none;appearance:none;-webkit-appearance:none;
+    transition:border-color 160ms ease,box-shadow 160ms ease;
+  }
+  input::placeholder,textarea::placeholder{color:var(--faint)}
+  input:focus,select:focus,textarea:focus{
+    border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);
+  }
+  select{
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%239ba1a8' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 14px center;padding-right:40px;
+  }
+  textarea{resize:vertical}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .total{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    margin-top:20px;padding:14px 16px;border-radius:14px;
+    background:var(--accent-soft);border:1px solid rgba(255,122,26,.3);
+    font-size:13px;color:var(--muted);
+  }
+  .total b{font-size:18px;font-weight:800;color:var(--ink);letter-spacing:-.01em;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .sheet .cta{width:100%;margin-top:14px;padding:16px;font-size:16px;border-radius:14px}
+  .ghost{
+    width:100%;margin-top:6px;padding:12px;border:0;background:none;
+    color:var(--muted);font-size:15px;font-weight:600;
+    transition:color 160ms ease,transform 140ms var(--ease-out);
+  }
+  .ghost:active{transform:scale(.98);color:var(--ink)}
+
+  @media (prefers-reduced-motion:reduce){
+    .svc{animation:fade-in 200ms ease forwards;transform:none}
+    .bar{transition:opacity 200ms ease;transform:none}
+    .segmented .thumb{transition:none}
+    dialog[open]{animation:fade-in 200ms ease}
+    li.now .dot::after{animation:none}
+    .svc:active,.cta:active,.segmented button:active,.ghost:active{transform:none}
+  }
+  @media (prefers-reduced-transparency:reduce){
+    .bar{background:#1e2126;-webkit-backdrop-filter:none;backdrop-filter:none}
+    dialog::backdrop{backdrop-filter:none}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="toprow">
+      <div class="wordmark">Kang<span>Bengkel</span></div>
+      <span class="demo">Mockup demonstrasi · data contoh</span>
+    </div>
+    <h1>Servis kendaraan, <em>tanpa ke bengkel.</em></h1>
+    <p class="tagline">Servis motor &amp; mobil antar-jemput — kami ambil dari rumah, kami antar pulang setelah beres.</p>
+    <div class="specs">
+      <span class="spec"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg>Jemput gratis radius 5 km</span>
+      <span class="spec"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Kabar pengerjaan via WhatsApp</span>
+      <span class="spec"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18"/></svg>Bayar setelah selesai</span>
+    </div>
+    <div class="hazard" aria-hidden="true"></div>
+  </div>
+</header>
+
+<main>
+  <div class="section-head"><span class="no">01</span><h2>Cara kerjanya</h2></div>
+  <div class="steps">
+    <div class="step">
+      <div class="node"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5V3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v1.5"/><path d="m9 13 2 2 4-4.5"/></svg></div>
+      <b>Pesan</b><p>Pilih layanan, isi alamat jemput</p>
+    </div>
+    <div class="step">
+      <div class="node"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15.5" r="4.5"/><path d="m11.2 12.3 8.3-8.3"/><path d="M16 7.5l3 3M13.5 10l2.5 2.5"/></svg></div>
+      <b>Dijemput</b><p>Kendaraan kami ambil dari rumah</p>
+    </div>
+    <div class="step">
+      <div class="node"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7Z"/></svg></div>
+      <b>Diservis</b><p>Kabar pengerjaan via WhatsApp</p>
+    </div>
+    <div class="step">
+      <div class="node"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m4 11 8-7 8 7"/><path d="M6 9.5V20h12V9.5"/><path d="m9.5 15 2 2 3.5-4"/></svg></div>
+      <b>Diantar</b><p>Pulang bersih, bayar di tempat</p>
+    </div>
+  </div>
+
+  <div class="section-head"><span class="no">02</span><h2>Pilih layanan</h2><span class="hint">harga termasuk jasa</span></div>
+  <div class="segmented" id="segmented" role="tablist" aria-label="Jenis kendaraan">
+    <div class="thumb" aria-hidden="true"></div>
+    <button id="tabMotor" class="active" role="tab" aria-selected="true" onclick="setMode('motor')">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="16.5" r="3.2"/><circle cx="18.5" cy="16.5" r="3.2"/><path d="M5.5 16.5 9 10h4l2.5 6.5"/><path d="M13 10l1.8-3.5H17"/><path d="M9 10 7.8 6.5H5.5"/></svg>
+      Motor
+    </button>
+    <button id="tabMobil" role="tab" aria-selected="false" onclick="setMode('mobil')">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16.5v3h2.5v-1.5h11V19.5H20v-3"/><path d="M4 16.5 5.6 9.8A2 2 0 0 1 7.5 8.3h9a2 2 0 0 1 1.9 1.5L20 16.5"/><path d="M4 13.5h16"/><circle cx="7.5" cy="15" r=".6" fill="currentColor"/><circle cx="16.5" cy="15" r=".6" fill="currentColor"/></svg>
+      Mobil
+    </button>
+  </div>
+  <div class="list" id="grid"></div>
+
+  <div class="section-head"><span class="no">03</span><h2>Contoh status pengerjaan</h2></div>
+  <div class="status">
+    <div class="status-top">
+      <div>
+        <span class="plat">B 1234 ABC</span>
+        <div class="veh">Honda Vario 160</div>
+        <div class="sub">Servis CVT + ganti oli</div>
+      </div>
+      <div class="eta">
+        <div class="label">Estimasi selesai</div>
+        <div class="time">15.30</div>
+      </div>
+    </div>
+    <ul class="timeline">
+      <li class="done">
+        <div class="dot"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg></div>
+        <div><b>Dijemput dari rumah</b><span>09.12 · petugas KangBengkel</span></div>
+      </li>
+      <li class="done">
+        <div class="dot"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg></div>
+        <div><b>Tiba di bengkel, antre</b><span>09.40 · antrean ke-2</span></div>
+      </li>
+      <li class="now">
+        <div class="dot"></div>
+        <div><b>Sedang dikerjakan<span class="now-badge">Berlangsung</span></b><span>mulai 11.05 · mekanik: Pak Dedi</span></div>
+      </li>
+      <li>
+        <div class="dot"></div>
+        <div><b>Selesai &amp; diantar pulang</b><span>bayar di tempat / transfer</span></div>
+      </li>
+    </ul>
+  </div>
+
+  <p class="note">KangBengkel adalah contoh konsep untuk demonstrasi perkuliahan.<br>Nama, harga, dan nomor WhatsApp adalah data contoh.</p>
+</main>
+
+<div class="bar" id="bar">
+  <div class="bar-inner">
+    <div class="info"><b id="barName"></b><span id="barPrice"></span></div>
+    <button class="cta" onclick="openSheet()">Pesan antar-jemput</button>
+  </div>
+</div>
+
+<dialog id="sheet" aria-labelledby="sheetTitle">
+  <div class="sheet">
+    <div class="grab" aria-hidden="true"></div>
+    <h3 id="sheetTitle">Pesan servis antar-jemput</h3>
+    <div class="sub" id="sheetSvc"></div>
+    <label for="fNama">Nama</label>
+    <input id="fNama" placeholder="Nama kamu" autocomplete="name" enterkeyhint="next">
+    <div class="row">
+      <div><label for="fKendaraan">Kendaraan</label><input id="fKendaraan" placeholder="cth. Vario 160" enterkeyhint="next"></div>
+      <div><label for="fPlat">Plat nomor</label><input id="fPlat" placeholder="B 1234 ABC" autocapitalize="characters" enterkeyhint="next"></div>
+    </div>
+    <label for="fAlamat">Alamat jemput</label>
+    <textarea id="fAlamat" rows="2" placeholder="Jalan, nomor rumah, patokan"></textarea>
+    <div class="row">
+      <div><label for="fHari">Hari jemput</label>
+        <select id="fHari"><option>Hari ini</option><option>Besok</option><option>Lusa</option></select></div>
+      <div><label for="fJam">Jam jemput</label>
+        <select id="fJam"><option>08.00–10.00</option><option>10.00–12.00</option><option>13.00–15.00</option><option>15.00–17.00</option></select></div>
+    </div>
+    <label for="fCatatan">Keluhan / catatan</label>
+    <textarea id="fCatatan" rows="2" placeholder="cth. tarikan berat, bunyi di CVT"></textarea>
+    <div class="total"><span>Estimasi biaya<br>bayar setelah selesai</span><b id="fTotal"></b></div>
+    <button class="cta" onclick="sendWA()">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.4A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8.8 8.2c.3-.7 1.4-.7 1.7 0l.5 1.2c.1.4 0 .8-.3 1.1l-.5.5a6.5 6.5 0 0 0 3.3 3.3l.5-.5c.3-.3.7-.4 1.1-.3l1.2.5c.7.3.7 1.4 0 1.7-2.9 1.4-8.9-4.6-7.5-7.5Z" fill="currentColor" stroke="none"/></svg>
+      Kirim via WhatsApp
+    </button>
+    <button class="ghost" onclick="document.getElementById('sheet').close()">Batal</button>
+  </div>
+</dialog>
+
+<script>
+const WA = "6281234567890"; // GANTI nomor WA bengkel (mockup)
+const ICONS = {
+  wrench:'<path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7Z"/>',
+  oil:'<path d="M12 3.5c3.2 3.8 5.5 7 5.5 10a5.5 5.5 0 1 1-11 0c0-3 2.3-6.2 5.5-10Z"/><path d="M9.5 13.5a2.8 2.8 0 0 0 2 3"/>',
+  gear:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/>',
+  gauge:'<path d="M4 15a8 8 0 1 1 16 0"/><path d="m12 15 4-5"/><circle cx="12" cy="15" r="1.4"/><path d="M4 19h16"/>',
+  brake:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3"/><circle cx="12" cy="6.8" r=".7" fill="currentColor"/><circle cx="16.5" cy="14.6" r=".7" fill="currentColor"/><circle cx="7.5" cy="14.6" r=".7" fill="currentColor"/>',
+  tire:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.6"/><path d="M12 3.5v4.9M12 15.6v4.9M3.5 12h4.9M15.6 12h4.9M6 6l3.4 3.4M14.6 14.6 18 18M18 6l-3.4 3.4M9.4 14.6 6 18"/>',
+  align:'<circle cx="6" cy="17" r="3.4"/><circle cx="18" cy="17" r="3.4"/><path d="M6 13.6V6M18 13.6V6"/><path d="M3.5 6h5M15.5 6h5" stroke-dasharray="2.4 2.4"/>',
+  snow:'<path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9"/><path d="m9.5 5 2.5 2 2.5-2M9.5 19l2.5-2 2.5 2"/>',
+  battery:'<rect x="2.5" y="8" width="17" height="9" rx="2"/><path d="M21.5 11v3"/><path d="M12.8 9.8 10.4 13h2.4l-1 2.4"/>'
+};
+const icon = name =>
+  `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
+const CHECK = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg>';
+
+const DATA = {
+  motor: [
+    {ic:"wrench", name:"Servis ringan", desc:"Cek & setel mesin, rem, rantai, lampu", price:75000, dur:"±1 jam"},
+    {ic:"oil", name:"Ganti oli", desc:"Oli mesin + cek oli gardan (matic)", price:65000, dur:"±30 menit"},
+    {ic:"gear", name:"Servis CVT", desc:"Bersihkan CVT, cek roller & v-belt", price:120000, dur:"±1,5 jam"},
+    {ic:"gauge", name:"Tune up", desc:"Injektor/karbu, busi, filter udara", price:150000, dur:"±2 jam"},
+    {ic:"brake", name:"Ganti kampas rem", desc:"Depan/belakang, termasuk jasa", price:90000, dur:"±45 menit"},
+    {ic:"tire", name:"Ganti ban", desc:"Ban tubeless + pentil, harga per ban", price:280000, dur:"±45 menit"},
+  ],
+  mobil: [
+    {ic:"wrench", name:"Servis berkala", desc:"Cek 40 titik, setel mesin & rem", price:450000, dur:"±3 jam"},
+    {ic:"oil", name:"Ganti oli", desc:"Oli mesin 4L + filter oli", price:550000, dur:"±1 jam"},
+    {ic:"align", name:"Spooring & balancing", desc:"Setel sudut roda + timbang 4 roda", price:300000, dur:"±1,5 jam"},
+    {ic:"snow", name:"Servis AC", desc:"Cek freon, bersihkan evaporator", price:400000, dur:"±2 jam"},
+    {ic:"brake", name:"Servis rem", desc:"Kampas, minyak rem, cek cakram", price:650000, dur:"±2,5 jam"},
+    {ic:"battery", name:"Ganti aki", desc:"Aki baru + garansi 6 bulan", price:850000, dur:"±30 menit"},
+  ]
+};
+const DELAYS = [0, 45, 85, 120, 150, 175];
+let mode = "motor", picked = null;
+const rp = n => "Rp" + n.toLocaleString("id-ID");
+
+function setMode(m){
+  if (m === mode && picked === null && document.getElementById("grid").children.length) return;
+  mode = m; picked = null;
+  document.getElementById("segmented").classList.toggle("mobil", m === "mobil");
+  const tm = document.getElementById("tabMotor"), tb = document.getElementById("tabMobil");
+  tm.classList.toggle("active", m === "motor"); tm.setAttribute("aria-selected", m === "motor");
+  tb.classList.toggle("active", m === "mobil"); tb.setAttribute("aria-selected", m === "mobil");
+  document.getElementById("bar").classList.remove("show");
+  render();
+}
+function render(){
+  document.getElementById("grid").innerHTML = DATA[mode].map((s,i)=>`
+    <button class="svc" id="svc${i}" style="--d:${DELAYS[i]}ms" onclick="pick(${i})" aria-pressed="false">
+      <span class="tile">${icon(s.ic)}</span>
+      <span class="body">
+        <b>${s.name}</b>
+        <span class="desc">${s.desc}</span>
+        <span class="meta">${s.dur} · jemput gratis ≤5 km</span>
+      </span>
+      <span class="price">${rp(s.price)}</span>
+      <span class="check">${CHECK}</span>
+    </button>`).join("");
+}
+function pick(i){
+  picked = DATA[mode][i];
+  document.querySelectorAll(".svc").forEach((el,j)=>{
+    el.classList.toggle("selected", j === i);
+    el.setAttribute("aria-pressed", j === i);
+  });
+  document.getElementById("barName").textContent = picked.name + " · " + (mode==="motor"?"Motor":"Mobil");
+  document.getElementById("barPrice").textContent = rp(picked.price) + " · " + picked.dur;
+  document.getElementById("bar").classList.add("show");
+}
+function openSheet(){
+  document.getElementById("sheetSvc").innerHTML =
+    "<b>" + picked.name + "</b> (" + (mode==="motor"?"Motor":"Mobil") + ") · " + rp(picked.price) + " · estimasi " + picked.dur;
+  document.getElementById("fTotal").textContent = rp(picked.price);
+  document.getElementById("sheet").showModal();
+}
+function sendWA(){
+  const v = id => document.getElementById(id).value.trim();
+  const msg =
+`Halo KangBengkel, saya mau pesan servis antar-jemput.
+
+Nama: ${v("fNama")||"-"}
+Kendaraan: ${v("fKendaraan")||"-"} (${v("fPlat")||"-"})
+Layanan: ${picked.name} (${mode==="motor"?"Motor":"Mobil"}) — ${rp(picked.price)}
+Alamat jemput: ${v("fAlamat")||"-"}
+Jadwal jemput: ${v("fHari")}, ${v("fJam")}
+Keluhan: ${v("fCatatan")||"-"}`;
+  window.open("https://wa.me/" + WA + "?text=" + encodeURIComponent(msg), "_blank");
+}
+render();
+</script>
+</body>
+</html>
